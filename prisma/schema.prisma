@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("user") // "user" hoặc "admin"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  thumbnail   String
+  price       Float
+  salePrice   Float?   @default(0)
+  stock       Int      @default(0)
+  status      String   @default("In stock")
+  category    String   // Rings, Necklaces, Earrings, Bracelets
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// OrderItem được nhúng trực tiếp (embedded) vào Order, tối ưu rất tốt cho truy vấn NoSQL
+type OrderItem {
+  productId String @db.ObjectId
+  quantity  Int
+  price     Float
+}
+
+model Order {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  customerName String
+  phone        String
+  address      String
+  email        String
+  totalAmount  Float
+  shippingFee  Float       @default(0)
+  status       String      @default("Pending") // Pending, Processing, Shipped...
+  items        OrderItem[] 
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Contact {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
